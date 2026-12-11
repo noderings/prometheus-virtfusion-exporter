@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -32,6 +33,9 @@ func main() {
 		refreshCapacity  = flag.Duration("refresh-capacity", 60*time.Second, "capacity refresh interval")
 		refreshGuest     = flag.Duration("refresh-guest", 45*time.Second, "guest metrics refresh interval")
 		refreshTraffic   = flag.Duration("refresh-traffic", 10*time.Minute, "traffic stats refresh interval")
+		refreshCreds     = flag.Duration("refresh-credentials", 5*time.Minute, "admin/user API credential check interval")
+		vfUserAPIToken   = flag.String("virtfusion-user-api-token-file", "", "path to the client user's User API token file (default VIRTFUSION_USER_API_TOKEN)")
+		vfUserID         = flag.Int("virtfusion-user-id", envInt("VIRTFUSION_USER_ID", 0), "numeric VirtFusion id of the NodeRings client user")
 		guestConcurrency = flag.Int("guest-concurrency", 8, "max concurrent remoteState requests")
 		guestTimeout     = flag.Duration("guest-timeout", 25*time.Second, "per-guest remoteState timeout")
 		onlyNamePrefix   = flag.String("only-name-prefix", "NR-", "only scrape servers with this name prefix")
@@ -60,6 +64,12 @@ func main() {
 	capCol := collect.NewCapacityCollector(client)
 	guestCol := collect.NewGuestCollector(client, *guestConcurrency, *guestTimeout, *onlyNamePrefix)
 	trafficCol := collect.NewTrafficCollector(client, *onlyNamePrefix)
+
+	userAPIToken, err := resolveOptionalToken(*vfUserAPIToken, "VIRTFUSION_USER_API_TOKEN")
+	if err != nil {
+		log.Fatal().Err(err).Msg("failed to resolve VirtFusion User API token")
+	}
+	credCol := collect.NewCredentialChecker(*vfURL, token, userAPIToken, *vfUserID, *insecureSkipTLS)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -115,12 +125,18 @@ func main() {
 		mergeSnapshot(snap, "traffic", families)
 	}
 
+	runCredentials := func() {
+		mergeSnapshot(snap, "credentials", credCol.Collect(ctx))
+	}
+
 	// Initial collection before serving.
 	runInventory()
 	runCapacity()
 	runGuest()
 	runTraffic()
+	runCredentials()
 
+	go ticker(ctx, *refreshCreds, runCredentials)
 	go ticker(ctx, *refreshInventory, runInventory)
 	go ticker(ctx, *refreshCapacity, runCapacity)
 	go ticker(ctx, *refreshGuest, runGuest)
@@ -170,6 +186,30 @@ func resolveToken(tokenFile string) (string, error) {
 		return "", fmt.Errorf("set --virtfusion-token-file or VIRTFUSION_TOKEN")
 	}
 	return token, nil
+}
+
+// resolveOptionalToken reads a token from a file or an env var. Empty is allowed.
+func resolveOptionalToken(tokenFile, envKey string) (string, error) {
+	if tokenFile != "" {
+		data, err := os.ReadFile(tokenFile)
+		if err != nil {
+			return "", fmt.Errorf("read token file: %w", err)
+		}
+		return strings.TrimSpace(string(data)), nil
+	}
+	return strings.TrimSpace(os.Getenv(envKey)), nil
+}
+
+func envInt(key string, fallback int) int {
+	v := strings.TrimSpace(os.Getenv(key))
+	if v == "" {
+		return fallback
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return fallback
+	}
+	return n
 }
 
 func envOr(key, fallback string) string {

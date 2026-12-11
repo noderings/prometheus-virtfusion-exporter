@@ -5,6 +5,10 @@ import "github.com/prometheus/client_golang/prometheus"
 var (
 	Up = prometheus.NewDesc("vf_up", "VirtFusion API reachable via GET /connect", nil, nil)
 
+	CredentialCheck = prometheus.NewDesc("vf_credential_check",
+		"VirtFusion credential check: 1 ok, 0 failed, -1 unknown (check=admin_api|user_api|client_user)",
+		[]string{"check", "reason"}, nil)
+
 	HypervisorUp = prometheus.NewDesc("vf_hypervisor_up",
 		"Hypervisor enabled and reachable",
 		[]string{"hypervisor_id", "group_id", "name"}, nil)
