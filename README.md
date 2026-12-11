@@ -55,6 +55,10 @@ scrape_configs:
 | `--refresh-capacity` | | `60s` | Capacity refresh interval |
 | `--refresh-guest` | | `45s` | Guest metrics refresh interval |
 | `--refresh-traffic` | | `10m` | Traffic refresh interval |
+| `--refresh-credentials` | | `5m` | Credential check interval (see [Credentials](#credentials)) |
+| `--virtfusion-user-api-token-file` | | | File holding the client user's User API token |
+| | `VIRTFUSION_USER_API_TOKEN` | | Client user's User API token. Optional; the user checks report `not_configured` without it. |
+| `--virtfusion-user-id` | `VIRTFUSION_USER_ID` | `0` | Numeric VirtFusion id of the client user |
 | `--guest-concurrency` | | `8` | Maximum concurrent `remoteState` requests |
 | `--guest-timeout` | | `25s` | Timeout for each guest `remoteState` request |
 | `--only-name-prefix` | | `NR-` | Only export per-guest series for servers whose name starts with this prefix (case-insensitive). Set it to `""` to export every guest. |
@@ -102,6 +106,18 @@ Capacity covers every guest on a hypervisor, because VirtFusion already sums the
 | `vf_network_receive_bytes` / `vf_network_transmit_bytes` | `name`, `server_id`, `uuid` | Network counters |
 | `vf_fs_used_bytes` / `vf_fs_size_bytes` | `name`, `server_id`, `uuid`, `mount` | Filesystem usage, from the guest agent |
 | `vf_traffic_used_bytes` / `vf_traffic_limit_bytes` | `name` | Traffic used / allowed this period |
+
+### Credentials
+
+`vf_credential_check{check, reason}` reports whether the agent's VirtFusion credentials work. Value `1` is ok, `0` is a failure, `-1` is unknown (rate limited, unreachable, or not checkable on this VirtFusion version).
+
+| `check` | Call | Fails when |
+|---------|------|------------|
+| `admin_api` | `GET /api/v1/connect` with the Global API token | the token is rejected (`unauthorized`, `forbidden`) or missing |
+| `user_api` | `GET /api/connect` with the client user's User API token | the token is rejected (also happens when the user is suspended) or missing |
+| `client_user` | `GET /api/v1/users/{id}` with the Global API token (VirtFusion 8.0+) | the user is `suspended`, is an admin (`admin_user`), or does not exist (`user_not_found`) |
+
+Plain builds use only the Global API token. Builds with cloud-init user-data or a chosen password go through the User API as the client user, so `user_api` and `client_user` are what break those orders. Tokens never appear in labels or logs.
 
 ### Exporter
 
