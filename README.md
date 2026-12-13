@@ -1,5 +1,7 @@
 # prometheus-virtfusion-exporter
 
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/noderings/prometheus-virtfusion-exporter/blob/main/LICENSE)
+
 A [Prometheus](https://prometheus.io/) exporter for [VirtFusion](https://virtfusion.com/). It reads hypervisor, capacity and guest data from the VirtFusion Admin API and exposes it as `vf_*` metrics.
 
 It was built for [NodeRings](https://noderings.com/), but it works with any VirtFusion control panel.
@@ -138,6 +140,12 @@ make docker-push IMG=registry.example.com/you/prometheus-virtfusion-exporter TAG
 ```
 
 Requires Go 1.25+.
+
+## Links
+
+- Website: [noderings.com](https://noderings.com)
+- Docs: [docs.noderings.com](https://docs.noderings.com)
+- For providers: [noderings.com/for-providers/virtfusion](https://noderings.com/for-providers/virtfusion)
 
 ## License
 
