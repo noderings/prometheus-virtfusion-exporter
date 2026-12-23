@@ -6,8 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/collect"
 	dto "github.com/prometheus/client_model/go"
+
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/collect"
 )
 
 // fixtureRemoteState is a representative VirtFusion remoteState response.

@@ -15,13 +15,14 @@ import (
 	"syscall"
 	"time"
 
+	dto "github.com/prometheus/client_model/go"
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/log"
+
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/cache"
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/collect"
 	vfhttp "github.com/noderings/prometheus-virtfusion-exporter/internal/http"
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/vfclient"
-	dto "github.com/prometheus/client_model/go"
-	"github.com/rs/zerolog"
-	"github.com/rs/zerolog/log"
 )
 
 func main() {
@@ -175,7 +176,7 @@ func main() {
 
 func resolveToken(tokenFile string) (string, error) {
 	if tokenFile != "" {
-		data, err := os.ReadFile(tokenFile)
+		data, err := os.ReadFile(tokenFile) //nolint:gosec // G304: the operator chooses the token file with a flag
 		if err != nil {
 			return "", fmt.Errorf("read token file: %w", err)
 		}
@@ -191,7 +192,7 @@ func resolveToken(tokenFile string) (string, error) {
 // resolveOptionalToken reads a token from a file or an env var. Empty is allowed.
 func resolveOptionalToken(tokenFile, envKey string) (string, error) {
 	if tokenFile != "" {
-		data, err := os.ReadFile(tokenFile)
+		data, err := os.ReadFile(tokenFile) //nolint:gosec // G304: the operator chooses the token file with a flag
 		if err != nil {
 			return "", fmt.Errorf("read token file: %w", err)
 		}

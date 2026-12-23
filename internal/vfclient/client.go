@@ -23,7 +23,7 @@ type Client struct {
 func New(baseURL, token string, insecureSkipTLS bool) *Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	if insecureSkipTLS {
-		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec // G402: opt-in --insecure-skip-tls flag for panels with self-signed certificates
 	}
 	return &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
@@ -102,11 +102,11 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values) 
 	return body, nil
 }
 
-func truncate(b []byte, max int) string {
-	if len(b) <= max {
+func truncate(b []byte, limit int) string {
+	if len(b) <= limit {
 		return string(b)
 	}
-	return string(b[:max]) + "..."
+	return string(b[:limit]) + "..."
 }
 
 // Connect checks API connectivity: GET /connect.

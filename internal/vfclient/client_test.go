@@ -172,7 +172,7 @@ func TestGetGroupResources_PathAndArray(t *testing.T) {
 }
 
 func TestGetServerTraffic(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		resp := `{"data":{"monthly":[{"rx":1000,"tx":2000,"total":3000,"limit":100}]}}`
 		_, _ = w.Write([]byte(resp))
 	}))

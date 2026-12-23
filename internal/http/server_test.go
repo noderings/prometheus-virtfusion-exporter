@@ -7,11 +7,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
+
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/cache"
 	vfhttp "github.com/noderings/prometheus-virtfusion-exporter/internal/http"
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
-	"github.com/prometheus/client_golang/prometheus"
-	dto "github.com/prometheus/client_model/go"
 )
 
 // TestMetricsHandler_NoHTTPClient verifies that GET /metrics only reads the
@@ -40,7 +41,7 @@ func TestMetricsHandler_NoHTTPClient(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/metrics")
+	resp, err := httpGet(t, srv.URL+"/metrics")
 	if err != nil {
 		t.Fatalf("GET /metrics: %v", err)
 	}
@@ -69,7 +70,7 @@ func TestMetricsHandler_ContainsProcessMetrics(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/metrics")
+	resp, err := httpGet(t, srv.URL+"/metrics")
 	if err != nil {
 		t.Fatalf("GET /metrics: %v", err)
 	}
@@ -89,7 +90,7 @@ func TestHealthzHandler(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/healthz")
+	resp, err := httpGet(t, srv.URL+"/healthz")
 	if err != nil {
 		t.Fatalf("GET /healthz: %v", err)
 	}
@@ -132,7 +133,7 @@ func TestMetricsHandler_VFMetricsPresent(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/metrics")
+	resp, err := httpGet(t, srv.URL+"/metrics")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,4 +146,14 @@ func TestMetricsHandler_VFMetricsPresent(t *testing.T) {
 			t.Errorf("expected %s in output", want)
 		}
 	}
+}
+
+// httpGet sends a GET request bound to the test's context.
+func httpGet(t *testing.T, url string) (*http.Response, error) {
+	t.Helper()
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	return http.DefaultClient.Do(req)
 }

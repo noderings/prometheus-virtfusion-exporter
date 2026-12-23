@@ -5,9 +5,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
 	dto "github.com/prometheus/client_model/go"
 	"github.com/rs/zerolog/log"
+
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
 )
 
 type CapacityCollector struct {
@@ -25,7 +26,7 @@ const (
 
 // Collect fetches hypervisor inventory and per-host allocated/max from the
 // group resources API. allocated already includes every guest on that host
-// (NodeRings and foreign) — the VirtFusion analogue of summing PVE
+// (NodeRings and foreign) — the VirtFusion analog of summing PVE
 // cluster.resources without per-VM HTTP. Live host Use is not collected:
 // the Global API does not expose hypervisor-total CPU/memory/disk usage.
 func (cc *CapacityCollector) Collect(ctx context.Context) ([]*dto.MetricFamily, error) {

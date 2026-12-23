@@ -7,11 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/vfclient"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
 	"github.com/rs/zerolog/log"
+
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/vfclient"
 )
 
 // ServerSummary is the subset of fields used from a simple server listing.

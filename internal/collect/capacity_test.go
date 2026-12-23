@@ -5,9 +5,10 @@ import (
 	"encoding/json"
 	"testing"
 
+	dto "github.com/prometheus/client_model/go"
+
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/collect"
 	"github.com/noderings/prometheus-virtfusion-exporter/internal/vfclient"
-	dto "github.com/prometheus/client_model/go"
 )
 
 type stubVFClient struct {
@@ -20,16 +21,20 @@ func (s *stubVFClient) Connect(context.Context) error { return nil }
 func (s *stubVFClient) ListServers(context.Context) ([]json.RawMessage, error) {
 	return nil, nil
 }
+
 func (s *stubVFClient) GetServerRemoteState(context.Context, int) (json.RawMessage, error) {
 	return nil, nil
 }
+
 func (s *stubVFClient) ListHypervisors(context.Context) ([]vfclient.Hypervisor, error) {
 	return s.hypervisors, nil
 }
+
 func (s *stubVFClient) GetGroupResources(_ context.Context, groupID int) ([]vfclient.HypervisorResources, error) {
 	s.groupCalls++
 	return s.resources[groupID], nil
 }
+
 func (s *stubVFClient) GetServerTraffic(context.Context, int) (*vfclient.TrafficMonthly, error) {
 	return nil, nil
 }

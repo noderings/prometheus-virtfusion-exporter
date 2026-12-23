@@ -4,9 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
 	dto "github.com/prometheus/client_model/go"
 	"github.com/rs/zerolog/log"
+
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
 )
 
 type TrafficCollector struct {

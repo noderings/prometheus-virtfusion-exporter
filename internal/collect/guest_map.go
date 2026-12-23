@@ -6,8 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
 	dto "github.com/prometheus/client_model/go"
+
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/metrics"
 )
 
 // RemoteStateData is the partial structure of GET /servers/{id}?remoteState=true.
@@ -77,7 +78,7 @@ func cpuRatio(rs map[string]any) (float64, bool) {
 	// OpenAPI-style cpuUsage: 0–1 ratio or 0–100 percent.
 	if v, ok := mapFloat(rs, "cpuUsage"); ok {
 		if v > 1 {
-			v = v / 100.0
+			v /= 100.0
 		}
 		return v, true
 	}
@@ -268,7 +269,7 @@ func MapRemoteState(raw json.RawMessage) ([]*dto.MetricFamily, error) {
 
 	if agent, _ := rs["agent"].(map[string]any); agent != nil {
 		for _, fs := range parseFSInfo(agent) {
-			fsLabels := append(labels, fs.Mount) //nolint:gocritic
+			fsLabels := append(labels, fs.Mount) //nolint:gocritic // appendAssign: fsLabels is consumed below, before the next iteration
 			families = append(families, gaugeFamily(metrics.FSUsedBytes, fs.Used, fsLabels...))
 			families = append(families, gaugeFamily(metrics.FSSizeBytes, fs.Size, fsLabels...))
 		}

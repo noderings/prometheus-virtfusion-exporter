@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/noderings/prometheus-virtfusion-exporter/internal/cache"
 	"github.com/prometheus/common/expfmt"
+
+	"github.com/noderings/prometheus-virtfusion-exporter/internal/cache"
 )
 
 // NewMux returns the HTTP handler with /metrics and /healthz.
